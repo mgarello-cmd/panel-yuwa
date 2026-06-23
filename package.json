@@ -1,0 +1,7 @@
+{
+  "name": "panel-yuwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Panel de control de marketing Yuwa / Head Spa Systems (Meta + Google Ads en vivo)",
+  "type": "module"
+}
