@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de control · Yuwa / Head Spa Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0A0A; --bg2:#101010; --panel:#141414; --line:#262626;
+    --text:#F4F2ED; --muted:#8A8A85; --soft:#BFBDB6;
+    --lima:#C4D82E; --lima-dim:#9AAD22; --alerta:#C46A2E;
+    --serif:'Fraunces',Georgia,serif; --grot:'Inter',system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:var(--grot);font-weight:300;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 28px 48px}
+  .head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--lima)}
+  .h1{font-family:var(--serif);font-size:38px;line-height:1.05;margin-top:8px}
+  .periodo-box{display:flex;align-items:center;gap:10px;padding-bottom:4px}
+  .periodo-box label{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  select{background:var(--panel);color:var(--text);border:1px solid var(--line);font-family:var(--grot);font-size:13px;padding:9px 14px;cursor:pointer;letter-spacing:.02em}
+  select:focus{outline:1px solid var(--lima-dim)}
+  .alerta{margin-top:22px;padding:14px 18px;background:rgba(196,106,46,.08);border:1px solid rgba(196,106,46,.28);border-radius:4px;font-size:13.5px;color:var(--soft);display:flex;gap:12px;align-items:flex-start}
+  .alerta .tri{color:var(--alerta);flex-shrink:0}
+  .alerta b{color:var(--text)} .alerta .roas{color:var(--alerta)}
+  .kpis{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+  .kpi{background:var(--bg);padding:22px 22px 20px}
+  .kpi .lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .kpi .val{font-family:var(--serif);font-size:38px;line-height:1;margin-top:12px;color:var(--text)}
+  .kpi .val.accent{color:var(--lima)} .kpi .val.warn{color:var(--alerta)}
+  .kpi .sub{font-size:12px;color:var(--muted);margin-top:8px}
+  .tabs{display:flex;gap:4px;margin-top:30px}
+  .tab{background:transparent;color:var(--muted);border:1px solid transparent;border-bottom:none;padding:10px 22px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-family:var(--grot);font-weight:500;cursor:pointer}
+  .tab.on{background:var(--panel);color:var(--text);border-color:var(--line)}
+  .body{border:1px solid var(--line);background:var(--bg2);padding:28px 24px}
+  .sec{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--lima)}
+  .leyenda{display:flex;gap:24px;margin-top:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .leyenda span{display:flex;align-items:center;gap:8px}
+  .dot{width:12px;height:12px;border-radius:2px;display:inline-block}
+  .eco{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin-top:18px;background:var(--line);border:1px solid var(--line)}
+  .eco .cell{background:var(--bg);padding:18px 18px}
+  .eco .lbl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .eco .val{font-family:var(--serif);font-size:28px;margin-top:9px;line-height:1}
+  .eco .val.accent{color:var(--lima)} .eco .val.warn{color:var(--alerta)}
+  .eco .nota{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.5}
+  .pnl{margin-top:18px;border:1px solid var(--line);background:var(--bg)}
+  .pnl .row{display:flex;justify-content:space-between;align-items:baseline;padding:13px 22px;border-bottom:1px solid var(--line);font-size:14px}
+  .pnl .row:last-child{border-bottom:none}
+  .pnl .row .k{color:var(--soft)}
+  .pnl .row .v{font-family:var(--grot);font-variant-numeric:tabular-nums}
+  .pnl .row.neg .v{color:var(--alerta)}
+  .pnl .row.sub{background:var(--bg2)}
+  .pnl .row.sub .k{color:var(--muted);font-size:13px}
+  .pnl .row.sub .v{color:var(--text)}
+  .pnl .row.total{padding:18px 22px}
+  .pnl .row.total .k{font-family:var(--serif);font-size:18px;color:var(--text)}
+  .pnl .row.total .v{font-family:var(--serif);font-size:32px;line-height:1}
+  .pnl .row.total .v.pos{color:var(--lima)}
+  .pnl .row.total .v.negc{color:var(--alerta)}
+  .pnl .mrg{font-size:11px;color:var(--muted);margin-left:10px;font-family:var(--grot)}
+  .fuentes{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:32px;background:var(--line);border:1px solid var(--line)}
+  .fuente{background:var(--bg);padding:20px 22px}
+  .fuente .lbl{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .fuente .lbl.accent{color:var(--lima)}
+  .fuente .val{font-family:var(--serif);font-size:32px;margin-top:10px;line-height:1}
+  .fuente .nota{font-size:12px;color:var(--muted);margin-top:8px}
+  .bar-row{margin-bottom:16px}
+  .bar-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+  .bar-top .name{color:var(--soft)} .bar-top .num{color:var(--muted)}
+  .bar-track{height:8px;background:var(--panel);border-radius:2px}
+  .bar-fill{height:100%;background:var(--lima);border-radius:2px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+  th{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line);padding:10px 12px;text-align:right}
+  th:first-child{text-align:left}
+  td{padding:12px 12px;border-bottom:1px solid var(--line);color:var(--soft);text-align:right}
+  td:first-child{text-align:left}
+  td.bold{color:var(--text);font-weight:500}
+  td.accent{color:var(--lima)} td.warn{color:var(--alerta)}
+  td.ctr{color:var(--lima);font-weight:600;font-size:14.5px}
+  .camp{display:block;font-size:11px;color:var(--muted);font-weight:300;margin-top:3px;letter-spacing:.01em}
+  .scroll{overflow-x:auto}
+  .foot{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.7}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Yuwa &middot; Head Spa Systems</div>
+      <div class="h1">Panel de control</div>
+    </div>
+    <div class="periodo-box">
+      <label for="sel-periodo">Per&iacute;odo</label>
+      <select id="sel-periodo"></select>
+      <span id="periodo-estado" style="font-size:11px;color:var(--muted);margin-left:4px"></span>
+    </div>
+  </div>
+  <div class="alerta hidden" id="alerta"><span class="tri">&#9650;</span><span id="alerta-txt"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="tabs">
+    <button class="tab on" data-tab="resumen">Resumen</button>
+    <button class="tab" data-tab="medios">Por medio</button>
+  </div>
+  <div class="body">
+    <div id="tab-resumen"></div>
+    <div id="tab-medios" class="hidden"></div>
+  </div>
+  <div class="foot">Los datos y los per&iacute;odos se editan en el bloque superior del archivo (script). Cuando tengas volumen, este panel puede alimentarse en vivo desde Windsor.ai (Google Ads) y el conector de Meta, en lugar de carga manual.</div>
+</div>
+<script>
+/* ============================================================
+   PANEL DE CONTROL - YUWA / HEAD SPA SYSTEMS
+   ------------------------------------------------------------
+   EDITA SOLO ESTE BLOQUE. Todo lo demas se recalcula solo.
+   Cada periodo tiene su propio set de datos. Agrega, quita o
+   renombra periodos libremente: el selector se arma solo.
+   Monedas en USD.
+   ============================================================ */
+
+// COMISIONES HOTMART (ajustables)
+// Venta directa/orgánica: solo paga la tarifa de plataforma (9,9% + USD 0,50).
+// Venta vía afiliado: además se descuenta la comisión del afiliado sobre el neto.
+const TARIFA_HOTMART_PCT = 10;    // tarifa de intermediación de la plataforma
+const TARIFA_HOTMART_FIJA = 0.5;  // tarifa de licencia fija por venta (USD)
+const COMISION_AFILIADO_PCT = 0;  // % a afiliados sobre el neto. 0 si no usás afiliados.
+
+// Fracción del bruto que te queda en una venta DIRECTA (sin afiliado), aprox.
+// Para el break-even usamos esta, que es tu caso hoy.
+const COMISION_PCT = TARIFA_HOTMART_PCT; // referencia para break-even / ROAS neto
+
+// Períodos disponibles -> preset que se le pasa a las APIs (Meta y Windsor).
+const PERIODOS_PRESET = {
+  "Ultimos 7 dias":  "last_7d",
+  "Ultimos 30 dias": "last_30d",
+  "Ultimos 90 dias": "last_90d",
+};
+
+// ORGÁNICO (ventas que no vienen de pago, ej. marketplace de Hotmart).
+// Hotmart no entra por Windsor, así que esto se carga a mano por ahora.
+// Confirmá los montos reales en tu panel de Hotmart.
+const ORGANICO_POR_PERIODO = {
+  "Ultimos 7 dias":  { ventas: 1, ingresos: 60 },
+  "Ultimos 30 dias": { ventas: 2, ingresos: 260 },
+  "Ultimos 90 dias": { ventas: 4, ingresos: 520 },
+};
+
+const PERIODO_INICIAL = "Ultimos 30 dias";
+
+// Caché en memoria de los datos traídos por período.
+const PERIODOS = {};
+
+/* ============================================================
+   FIN DEL BLOQUE EDITABLE
+   ============================================================ */
+
+function fmtUSD(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
+function fmtNum(n){ return Math.round(n).toLocaleString("es-AR"); }
+function fmtX(n){ return isFinite(n) ? n.toFixed(2)+"\u00D7" : "\u2014"; }
+function fmtPct(n){ return isFinite(n) ? n.toFixed(2)+"%" : "\u2014"; }
+
+var NETO = 1 - COMISION_PCT/100;            // fraccion que te queda
+var BREAKEVEN = NETO>0 ? 1/NETO : Infinity; // ROAS bruto minimo para empatar
+
+function calc(P){
+  var gastoTotal   = P.medios.reduce(function(a,x){return a+x.gasto;},0);
+  var ventasPago   = P.medios.reduce(function(a,x){return a+x.ventas;},0);
+  var ingresosPago = P.medios.reduce(function(a,x){return a+x.ingresos;},0);
+  var imprTotal    = P.medios.reduce(function(a,x){return a+x.impresiones;},0);
+  var clicsTotal   = P.medios.reduce(function(a,x){return a+x.clics;},0);
+  var ingresosTotal = ingresosPago + P.organico.ingresos;
+  var ventasTotal   = ventasPago + P.organico.ventas;
+  var roasBlended   = gastoTotal>0 ? ingresosTotal/gastoTotal : Infinity;
+  var roasPago      = gastoTotal>0 ? ingresosPago/gastoTotal : Infinity;
+  var roasNeto      = gastoTotal>0 ? (ingresosPago*NETO)/gastoTotal : Infinity;
+  var aov           = ventasTotal>0 ? ingresosTotal/ventasTotal : 0;
+  var convPago      = clicsTotal>0 ? (ventasPago/clicsTotal)*100 : 0;
+  var ctrTotal      = imprTotal>0 ? (clicsTotal/imprTotal)*100 : 0;
+  var medios = P.medios.map(function(x){
+    return {
+      medio:x.medio, campanias:x.campanias||[], diario:x.diario||[],
+      gasto:x.gasto, impresiones:x.impresiones, clics:x.clics, ventas:x.ventas, ingresos:x.ingresos,
+      ctr: x.impresiones>0 ? (x.clics/x.impresiones)*100 : 0,
+      cpc: x.clics>0 ? x.gasto/x.clics : 0,
+      cpa: x.ventas>0 ? x.gasto/x.ventas : Infinity,
+      conv: x.clics>0 ? (x.ventas/x.clics)*100 : 0,
+      roas: x.gasto>0 ? x.ingresos/x.gasto : Infinity,
+      share: gastoTotal>0 ? (x.gasto/gastoTotal)*100 : 0
+    };
+  });
+  return { P:P, gastoTotal:gastoTotal, ventasPago:ventasPago, ingresosPago:ingresosPago,
+    imprTotal:imprTotal, clicsTotal:clicsTotal, ingresosTotal:ingresosTotal, ventasTotal:ventasTotal,
+    roasBlended:roasBlended, roasPago:roasPago, roasNeto:roasNeto, aov:aov, convPago:convPago, ctrTotal:ctrTotal, medios:medios };
+}
+
+function pnlHTML(m){
+  var brutos = m.ingresosTotal;
+  var comision = brutos * (COMISION_PCT/100);
+  var neto = brutos - comision;
+  var gasto = m.gastoTotal;
+  var resultado = neto - gasto;
+  var margen = brutos>0 ? (resultado/brutos)*100 : 0;
+  var rCls = resultado>=0 ? "pos" : "negc";
+  var signo = resultado<0 ? "\u2212" : "";
+  function row(k,v,cls){ return '<div class="row '+(cls||"")+'"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'; }
+  return '<div class="pnl">'+
+    row("Ingresos brutos", fmtUSD(brutos)) +
+    row("Comisi\u00F3n Hotmart ("+COMISION_PCT+"%)", "\u2212"+fmtUSD(comision), "neg") +
+    row("Ingreso neto", fmtUSD(neto), "sub") +
+    row("Gasto en publicidad", "\u2212"+fmtUSD(gasto), "neg") +
+    '<div class="row total"><span class="k">Resultado</span><span class="v '+rCls+'">'+signo+fmtUSD(Math.abs(resultado))+
+      '<span class="mrg">margen '+(margen>=0?"":"\u2212")+Math.abs(margen).toFixed(0)+'%</span></span></div>'+
+  '</div>';
+}
+
+function chartSVG(serie){
+  var W=820, H=280, padL=44, padR=12, padT=14, padB=34;
+  var iw=W-padL-padR, ih=H-padT-padB;
+  var maxV = Math.max.apply(null, serie.map(function(d){return Math.max(d.gasto,d.ingresos);}).concat([10]));
+  maxV = Math.ceil(maxV/50)*50 || 50;
+  var n=serie.length, slot=iw/n, bw=Math.min(34, slot*0.5);
+  function y(v){ return padT + ih - (v/maxV)*ih; }
+  function cx(i){ return padL + slot*i + slot/2; }
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block">';
+  for(var g=0; g<=4; g++){
+    var val=maxV*g/4, yy=y(val);
+    s+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="#262626" stroke-width="1"/>';
+    s+='<text x="'+(padL-8)+'" y="'+(yy+4)+'" fill="#8A8A85" font-size="11" font-family="Inter" text-anchor="end">$'+Math.round(val)+'</text>';
+  }
+  serie.forEach(function(d,i){
+    var bh=(d.gasto/maxV)*ih, bx=cx(i)-bw/2, by=padT+ih-bh;
+    s+='<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="#5A5A54" rx="2"/>';
+  });
+  var pts=serie.map(function(d,i){return cx(i)+","+y(d.ingresos);}).join(" ");
+  s+='<polyline points="'+pts+'" fill="none" stroke="#C4D82E" stroke-width="2.5"/>';
+  serie.forEach(function(d,i){ s+='<circle cx="'+cx(i)+'" cy="'+y(d.ingresos)+'" r="4" fill="#0A0A0A" stroke="#C4D82E" stroke-width="2.5"/>'; });
+  serie.forEach(function(d,i){ s+='<text x="'+cx(i)+'" y="'+(H-12)+'" fill="#8A8A85" font-size="12" font-family="Inter" text-anchor="middle">'+d.dia+'</text>'; });
+  s+='</svg>';
+  return s;
+}
+
+function kpiHTML(lbl,val,sub,cls){
+  return '<div class="kpi"><div class="lbl">'+lbl+'</div><div class="val '+(cls||"")+'">'+val+'</div><div class="sub">'+sub+'</div></div>';
+}
+
+function ecoHTML(m){
+  function cell(lbl,val,nota,cls){
+    return '<div class="cell"><div class="lbl">'+lbl+'</div><div class="val '+(cls||"")+'">'+val+'</div><div class="nota">'+nota+'</div></div>';
+  }
+  var roasNetoCls = isFinite(m.roasNeto) && m.roasNeto>=1 ? "accent" : (m.gastoTotal>0 && m.ingresosPago===0 ? "warn":"");
+  return cell("Ticket promedio", fmtUSD(m.aov), "ingreso / ventas","") +
+         cell("ROAS neto", fmtX(m.roasNeto), "tras "+COMISION_PCT+"% comisi\u00F3n", roasNetoCls) +
+         cell("Break-even ROAS", fmtX(BREAKEVEN), "m\u00EDnimo para no perder","") +
+         cell("Conversi\u00F3n pago", fmtPct(m.convPago), "ventas / clics","");
+}
+
+function repartoHTML(medios){
+  var maxG=Math.max.apply(null, medios.map(function(x){return x.gasto;}).concat([1]));
+  return medios.map(function(x){
+    return '<div class="bar-row"><div class="bar-top"><span class="name">'+x.medio+'</span><span class="num">'+fmtUSD(x.gasto)+' &middot; '+fmtPct(x.share)+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+((x.gasto/maxG)*100)+'%"></div></div></div>';
+  }).join("");
+}
+
+function fuentesHTML(m){
+  function card(titulo,ventas,ingresos,nota,accent){
+    return '<div class="fuente"><div class="lbl '+(accent?"accent":"")+'">'+titulo+'</div><div class="val">'+fmtUSD(ingresos)+'</div><div class="nota">'+fmtNum(ventas)+' '+(ventas===1?"venta":"ventas")+' &middot; '+nota+'</div></div>';
+  }
+  return card("Pago", m.ventasPago, m.ingresosPago, fmtUSD(m.gastoTotal)+" invertidos", false) +
+         card("Org\u00E1nico", m.P.organico.ventas, m.P.organico.ingresos, "sin costo de medios", true);
+}
+
+function td(val,cls){ return '<td class="'+(cls||"")+'">'+val+'</td>'; }
+function rowHTML(x){
+  var medioCell = x.medio + (x.campanias.length ? '<span class="camp">'+x.campanias.join(" &middot; ")+'</span>' : '');
+  return '<tr>'+ td(medioCell,"bold")+ td(fmtUSD(x.gasto))+ td(fmtNum(x.impresiones))+ td(fmtNum(x.clics))+
+    td(fmtPct(x.ctr), x.impresiones>0 ? "ctr" : "")+ td(fmtUSD(x.cpc))+ td(fmtNum(x.ventas))+ td(fmtPct(x.conv))+
+    td(isFinite(x.cpa)?fmtUSD(x.cpa):"\u2014")+
+    td(fmtX(x.roas), x.gasto>0&&x.ingresos===0 ? "warn" : (isFinite(x.roas)&&x.roas>=1?"accent":""))+ '</tr>';
+}
+
+// Tarjetas de CTR por medio (destacado, con nombre de campa\u00f1a)
+function ctrHTML(m){
+  function cell(lbl,val,nota,cls){
+    return '<div class="cell"><div class="lbl">'+lbl+'</div><div class="val '+(cls||"")+'">'+val+'</div><div class="nota">'+nota+'</div></div>';
+  }
+  var cells = m.medios.map(function(x){
+    var nota = fmtNum(x.clics)+' clics / '+fmtNum(x.impresiones)+' impr.';
+    if(x.campanias.length) nota = x.campanias.join(" &middot; ") + ' &middot; ' + nota;
+    return cell(x.medio, fmtPct(x.ctr), nota, x.impresiones>0 ? "accent" : "");
+  }).join("");
+  cells += cell("CTR total pago", fmtPct(m.ctrTotal), fmtNum(m.clicsTotal)+' clics / '+fmtNum(m.imprTotal)+' impr.', "");
+  return cells;
+}
+
+// Fecha ISO (2026-07-13) -> "Lun 13/7"
+function fmtFecha(iso){
+  var d = new Date(iso+"T00:00:00");
+  if(isNaN(d)) return iso;
+  var dias=["Dom","Lun","Mar","Mi\u00e9","Jue","Vie","S\u00e1b"];
+  return dias[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);
+}
+
+// Tabla de gasto diario de los \u00faltimos 7 d\u00edas (una columna por medio + total)
+function tablaDiariaHTML(medios){
+  var fechas = {};
+  medios.forEach(function(x){
+    (x.diario||[]).forEach(function(d){
+      if(!fechas[d.fecha]) fechas[d.fecha] = {};
+      fechas[d.fecha][x.medio] = (fechas[d.fecha][x.medio]||0) + d.gasto;
+    });
+  });
+  var keys = Object.keys(fechas).sort();
+  if(!keys.length) return '<div class="foot" style="margin-top:12px">Sin datos diarios todav\u00eda (llegan de las APIs de Meta y Windsor).</div>';
+  function money(v){ return "$"+v.toFixed(2); }
+  var nombres = medios.map(function(x){return x.medio;});
+  var tot = {}, totGral = 0;
+  var filas = keys.map(function(f){
+    var suma = 0;
+    var celdas = nombres.map(function(n){
+      var v = fechas[f][n]||0; tot[n]=(tot[n]||0)+v; suma+=v;
+      return td(money(v));
+    }).join("");
+    totGral += suma;
+    return '<tr>'+td(fmtFecha(f),"bold")+celdas+td(money(suma),"bold")+'</tr>';
+  }).join("");
+  var filaTot = '<tr>'+td("Total 7 d\u00edas","bold")+
+    nombres.map(function(n){return td(money(tot[n]||0),"bold");}).join("")+
+    td(money(totGral),"bold accent")+'</tr>';
+  return '<div class="scroll" style="margin-top:16px"><table style="min-width:480px"><thead><tr><th>D\u00eda</th>'+
+    nombres.map(function(n){return '<th>'+n+'</th>';}).join("")+'<th>Total</th></tr></thead><tbody>'+
+    filas+filaTot+'</tbody></table></div>';
+}
+
+function render(nombre){
+  var m = calc(PERIODOS[nombre]);
+  var pagoSinRetorno = m.ingresosPago===0 && m.gastoTotal>0;
+
+  // alerta
+  var al=document.getElementById("alerta");
+  if(pagoSinRetorno){
+    al.classList.remove("hidden");
+    document.getElementById("alerta-txt").innerHTML =
+      "El gasto pago a&uacute;n no genera ventas atribuidas. Todo el ingreso del per&iacute;odo viene de <b>org&aacute;nico</b>. "+
+      "ROAS pago: <b class='roas'>"+fmtX(m.roasPago)+"</b>. Empez&aacute; a leerlo cuando entre el primer <i>Purchase</i> real.";
+  } else {
+    al.classList.add("hidden");
+  }
+
+  // kpis
+  document.getElementById("kpis").innerHTML =
+    kpiHTML("Gasto total", fmtUSD(m.gastoTotal), "en medios pagos","") +
+    kpiHTML("Ventas", fmtNum(m.ventasTotal), fmtUSD(m.ingresosTotal)+" en ingresos","") +
+    kpiHTML("ROAS blended", fmtX(m.roasBlended), "ingreso total / gasto","accent") +
+    kpiHTML("ROAS pago", fmtX(m.roasPago), "ingreso pago / gasto", pagoSinRetorno?"warn":"");
+
+  // resumen
+  document.getElementById("tab-resumen").innerHTML =
+    '<div class="sec">Estado de resultados</div>'+
+    pnlHTML(m)+
+    '<div class="sec" style="margin-top:36px">Econom\u00EDa unitaria</div>'+
+    '<div class="eco">'+ecoHTML(m)+'</div>'+
+    '<div class="sec" style="margin-top:36px">Gasto vs ingresos en el tiempo</div>'+
+    '<div style="margin-top:18px">'+chartSVG(m.P.serie)+'</div>'+
+    '<div class="leyenda"><span><span class="dot" style="background:#5A5A54"></span>Gasto pago</span><span><span class="dot" style="background:#C4D82E"></span>Ingresos (pago + org\u00E1nico)</span></div>'+
+    '<div class="fuentes">'+fuentesHTML(m)+'</div>'+
+    '<div class="sec" style="margin-top:36px">Reparto del gasto</div>'+
+    '<div style="margin-top:16px">'+repartoHTML(m.medios)+'</div>';
+
+  // tabla por medio
+  var cols=["Medio / campa\u00f1a","Gasto","Impr.","Clics","CTR","CPC","Ventas","Conv.","CPA","ROAS"];
+  document.getElementById("tab-medios").innerHTML =
+    '<div class="sec">CTR por medio</div>'+
+    '<div class="eco">'+ctrHTML(m)+'</div>'+
+    '<div class="sec" style="margin-top:36px">Detalle por medio</div>'+
+    '<div class="scroll" style="margin-top:16px"><table><thead><tr>'+cols.map(function(c){return '<th>'+c+'</th>';}).join("")+'</tr></thead><tbody>'+
+    m.medios.map(rowHTML).join("")+
+    '<tr>'+ td("Total pago","bold")+ td(fmtUSD(m.gastoTotal),"bold")+ td(fmtNum(m.imprTotal))+ td(fmtNum(m.clicsTotal))+
+      td(fmtPct(m.ctrTotal),"ctr")+ td("\u2014")+ td(fmtNum(m.ventasPago),"bold")+ td(fmtPct(m.convPago))+ td("\u2014")+
+      td(fmtX(m.roasPago), pagoSinRetorno?"bold warn":("bold"+(m.roasPago>=1?" accent":"")))+'</tr>'+
+    '</tbody></table></div>'+
+    '<div class="sec" style="margin-top:36px">Gasto diario &middot; \u00faltimos 7 d\u00edas</div>'+
+    tablaDiariaHTML(m.medios);
+}
+
+// poblar selector
+var sel=document.getElementById("sel-periodo");
+Object.keys(PERIODOS_PRESET).forEach(function(nombre){
+  var o=document.createElement("option");
+  o.value=nombre; o.textContent=nombre.replace(/Ultimos/,"\u00DAltimos").replace(/dias/,"d\u00EDas");
+  if(nombre===PERIODO_INICIAL) o.selected=true;
+  sel.appendChild(o);
+});
+sel.addEventListener("change", function(){ cargar(sel.value); });
+
+// tabs
+var btns=document.querySelectorAll(".tab");
+btns.forEach(function(b){
+  b.addEventListener("click",function(){
+    btns.forEach(function(x){x.classList.remove("on");});
+    b.classList.add("on");
+    var t=b.getAttribute("data-tab");
+    document.getElementById("tab-resumen").classList.toggle("hidden", t!=="resumen");
+    document.getElementById("tab-medios").classList.toggle("hidden", t!=="medios");
+  });
+});
+
+// ---- carga de datos EN VIVO desde los endpoints /api/meta y /api/google ----
+function setEstado(txt){
+  var p=document.getElementById("periodo-estado");
+  if(p) p.textContent = txt || "";
+}
+
+async function cargar(nombre){
+  // si ya lo trajimos antes en esta sesión, render directo
+  if(PERIODOS[nombre]){ render(nombre); return; }
+
+  var preset = PERIODOS_PRESET[nombre];
+  setEstado("Actualizando…");
+  document.getElementById("kpis").innerHTML =
+    '<div class="kpi"><div class="lbl">Cargando</div><div class="val">…</div><div class="sub">trayendo datos en vivo</div></div>';
+
+  var medios = [];
+  // Meta
+  try{
+    var rm = await fetch("/api/meta?preset="+preset);
+    var jm = await rm.json();
+    if(jm.error) throw new Error(jm.error);
+    medios.push(jm);
+  }catch(e){
+    medios.push({ medio:"Meta Ads", gasto:0, impresiones:0, clics:0, ventas:0, ingresos:0, _err:e.message });
+  }
+  // Google (Windsor)
+  try{
+    var rg = await fetch("/api/google?preset="+preset);
+    var jg = await rg.json();
+    if(jg.error) throw new Error(jg.error);
+    medios.push(jg);
+  }catch(e){
+    medios.push({ medio:"Google Ads", gasto:0, impresiones:0, clics:0, ventas:0, ingresos:0, _err:e.message });
+  }
+
+  // serie simple: un punto por medio (gasto) — el detalle temporal real
+  // requiere traer por fecha; para el resumen alcanza con gasto total vs ingresos.
+  var org = ORGANICO_POR_PERIODO[nombre] || { ventas:0, ingresos:0 };
+  var ingTot = medios.reduce(function(a,x){return a+(x.ingresos||0);},0) + org.ingresos;
+  var serie = [
+    { dia: nombre.replace("Ultimos ","").replace(" dias",""), gasto: medios.reduce(function(a,x){return a+(x.gasto||0);},0), ingresos: ingTot }
+  ];
+
+  PERIODOS[nombre] = { medios: medios, organico: org, serie: serie };
+
+  var errs = medios.filter(function(x){return x._err;}).map(function(x){return x.medio+": "+x._err;});
+  setEstado(errs.length ? ("\u26A0 "+errs.join(" · ")) : "Datos en vivo");
+  render(nombre);
+}
+
+cargar(PERIODO_INICIAL);
+</script>
+</body>
+</html>
